@@ -1,0 +1,18 @@
+@"
+.env
+.env.*
+backend/env
+frontend/env
+!.env.example
+!backend/env.example
+!frontend/env.example
+venv/
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+"@ | Out-File -Encoding utf8 .gitignore

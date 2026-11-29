@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FarmEase – Supporting Every Step of Farmers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .gradient-hero { background: linear-gradient(135deg, #14532d 0%, #15803d 55%, #166534 100%); }
+    .nav-scroll::-webkit-scrollbar { height: 4px; }
+    .nav-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-content:not(.hidden) { animation: fadeIn 0.18s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Status Bar -->
+  <div class="bg-emerald-950 text-emerald-100 text-[11px] sm:text-xs px-4 py-1.5 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="font-medium">FarmEase Smart Agriculture Platform</span>
+    </div>
+    <div class="hidden sm:flex items-center gap-4 text-emerald-200">
+      <span>Supporting Every Step of Farmers</span>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Row 1: Logo + Utility Actions -->
+      <div class="flex justify-between items-center h-16 gap-3">
+        <div class="flex items-center space-x-3 cursor-pointer shrink-0" onclick="switchTab('dashboard')">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 text-xl font-bold">
+            🌾
+          </div>
+          <div>
+            <div class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-1">
+              Farm<span class="text-emerald-600">Ease</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium hidden sm:block">Supporting Every Step of Farmers</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Notifications + Auth -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <button type="button" onclick="switchTab('notifications')" id="nav-notifications"
+            class="relative p-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 transition"
+            title="Notification Center">
+            <span class="text-base">🔔</span>
+            <span id="notif-unread-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+          </button>
+
+          <button type="button" onclick="switchTab('user-dashboard')" id="nav-user-dashboard"
+            class="hidden bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+            👤 My Hub
+          </button>
+
+          <button type="button" onclick="switchTab('admin')" id="nav-admin"
+            class="hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+            🛡️ Admin
+          </button>
+
+          <div id="auth-header-controls" class="flex items-center gap-2">
+            <a href="/user-login" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition whitespace-nowrap">
+              👤 User Login
+            </a>
+            <a href="/admin-login" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition whitespace-nowrap">
+              🛡️ Admin Login
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Module Navigation Strip (Responsive across Desktop, Tablet, Mobile) -->
+      <nav class="nav-scroll flex items-center gap-1 overflow-x-auto pb-2.5 pt-0.5 text-xs font-semibold text-slate-600">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold whitespace-nowrap transition">🏠 Dashboard</button>
+        <button onclick="switchTab('ai')" id="nav-ai" class="nav-btn px-3 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">🤖 KISAN AI</button>
+        <button onclick="switchTab('crops')" id="nav-crops" class="nav-btn px-3 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">🌱 Crop &amp; Soil</button>
+        <button onclick="switchTab('weather')" id="nav-weather" class="nav-btn px-3 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">🌤️ Weather</button>
+        <button onclick="switchTab('irrigation')" id="nav-irrigation" class="nav-btn px-3 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">💧 Irrigation</button>
+        <button onclick="switchTab('marketplace')" id="nav-marketplace" class="nav-btn px-3 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">🛒 Waste Market</button>
+        <button onclick="switchTab('mandi')" id="nav-mandi" class="nav-btn px-3 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">📈 Mandi Rates</button>
+        <button onclick="switchTab('disease')" id="nav-disease" class="nav-btn px-3 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">🔬 Disease AI</button>
+        <button onclick="switchTab('finance')" id="nav-finance" class="nav-btn px-3 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">💰 Farm Finance</button>
+        <button onclick="switchTab('community')" id="nav-community" class="nav-btn px-3 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">👥 Community</button>
+        <button onclick="switchTab('schemes')" id="nav-schemes" class="nav-btn px-3 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">🏛️ Schemes</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: DASHBOARD -->
+    <!-- ============================================================ -->
+    <div id="tab-dashboard" class="tab-content block space-y-6">
+      <div class="gradient-hero rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl">
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between gap-6 items-start lg:items-center">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur border border-white/20 text-[11px] font-semibold uppercase tracking-wider mb-3">
+              🌾 FarmEase Smart Agriculture Platform
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+              FarmEase – Supporting Every Step of Farmers
+            </h1>
+            <p class="text-emerald-100 text-sm sm:text-base mb-5 leading-relaxed">
+              AI crop advisory, real-time weather &amp; irrigation guidance, disease detection, agricultural waste monetization, mandi prices, farm finance tracking, and farmer community.
+            </p>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="switchTab('ai')" class="bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5 text-xs sm:text-sm">
+                <span>🤖</span> Ask KISAN AI
+              </button>
+              <button onclick="switchTab('crops')" class="bg-emerald-700/80 hover:bg-emerald-700 border border-emerald-400/40 text-white font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm">
+                <span>🌱</span> Crop &amp; Soil
+              </button>
+              <button onclick="switchTab('marketplace')" class="bg-emerald-800/80 hover:bg-emerald-800 border border-emerald-500/40 text-white font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm">
+                <span>🛒</span> Waste Market
+              </button>
+              <button onclick="switchTab('finance')" class="bg-emerald-900/70 hover:bg-emerald-900 border border-emerald-500/40 text-white font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm">
+                <span>💰</span> Finance Tracker
+              </button>
+            </div>
+          </div>
+
+          <!-- Dashboard Weather Snapshot Card -->
+          <div id="dash-weather-card" class="w-full lg:w-80 bg-white/10 backdrop-blur border border-white/20 rounded-2xl p-4 text-xs space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="font-bold uppercase tracking-wider text-emerald-200 text-[11px]">🌤️ Field Weather</span>
+              <button onclick="switchTab('weather')" class="text-white underline text-[11px] font-semibold">7-Day Forecast →</button>
+            </div>
+            <div id="dash-weather-body" class="text-emerald-50">Loading weather overview...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Dynamic KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Registered Farmers</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1" id="stat-farmers">—</p>
+            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Verified in SQLite DB</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">👨‍🌾</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Marketplace Listings</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1" id="stat-listings">—</p>
+            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5"><span id="stat-orders">0</span> waste orders</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">🛒</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">KISAN AI Queries</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1" id="stat-ai-queries">—</p>
+            <p class="text-[11px] text-slate-500 font-medium mt-0.5">Multilingual advisory logs</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">🤖</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Community Posts</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1" id="stat-community">—</p>
+            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Active farmer discussions</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">👥</div>
+        </div>
+      </div>
+
+      <!-- Charts & Recent Activities -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-slate-900 text-sm mb-1">Marketplace Category Breakdown</h3>
+          <p class="text-[11px] text-slate-500 mb-3">Live distribution from active database listings</p>
+          <div class="h-56 flex items-center justify-center">
+            <canvas id="dash-listings-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-slate-900 text-sm mb-1">Major Commodity Modal Prices (₹/Qtl)</h3>
+          <p class="text-[11px] text-slate-500 mb-3">Quick snapshot from Mandi dataset</p>
+          <div class="h-56">
+            <canvas id="dash-mandi-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-extrabold text-slate-900 text-sm">Recent Platform Activities</h3>
+            <button onclick="loadDashboardStats()" class="text-[11px] font-bold text-emerald-700 hover:underline">↻ Refresh</button>
+          </div>
+          <div id="dash-recent-activities" class="space-y-2 text-xs overflow-y-auto max-h-56 pr-1">
+            <div class="text-slate-400">Loading recent activities...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Access Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div onclick="switchTab('weather')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-400 shadow-sm transition space-y-1.5">
+          <div class="text-2xl">🌤️</div>
+          <h4 class="font-bold text-slate-900 text-sm">Weather &amp; Alerts</h4>
+          <p class="text-xs text-slate-500">7-day forecast, rain alerts &amp; spray timing advice.</p>
+        </div>
+        <div onclick="switchTab('irrigation')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-400 shadow-sm transition space-y-1.5">
+          <div class="text-2xl">💧</div>
+          <h4 class="font-bold text-slate-900 text-sm">Smart Irrigation</h4>
+          <p class="text-xs text-slate-500">Crop + soil + weather water schedule &amp; logs.</p>
+        </div>
+        <div onclick="switchTab('finance')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-400 shadow-sm transition space-y-1.5">
+          <div class="text-2xl">💰</div>
+          <h4 class="font-bold text-slate-900 text-sm">Farm Finance Tracker</h4>
+          <p class="text-xs text-slate-500">Track expenses, income, net profit &amp; CSV reports.</p>
+        </div>
+        <div onclick="switchTab('community')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-400 shadow-sm transition space-y-1.5">
+          <div class="text-2xl">👥</div>
+          <h4 class="font-bold text-slate-900 text-sm">Farmer Community</h4>
+          <p class="text-xs text-slate-500">Ask questions, share experiences &amp; connect.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: KISAN AI ASSISTANT (Compact, Multilingual, Voice + TTS) -->
+    <!-- ============================================================ -->
+    <div id="tab-ai" class="tab-content hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left Context & Prompts Sidebar -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl">🤖</div>
+              <div>
+                <h2 class="font-extrabold text-slate-900 text-base">KISAN AI Assistant</h2>
+                <p class="text-[11px] text-slate-500">Multilingual Crop, Soil, Pest &amp; Scheme Advisor</p>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5">Preferred Language</label>
+              <select id="ai-lang-select" onchange="saveAiLanguage()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-slate-50 focus:outline-none focus:border-emerald-500">
+                <option value="en">English</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">Suggested Questions</div>
+              <div class="space-y-1.5 text-xs">
+                <button onclick="sendQuickPrompt('What is the standard NPK fertilizer dosage for Paddy and Wheat?')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 px-3 py-2 rounded-xl font-semibold transition">🌾 NPK Dosage for Paddy &amp; Wheat</button>
+                <button onclick="sendQuickPrompt('How can I sell paddy straw instead of burning stubble?')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 px-3 py-2 rounded-xl font-semibold transition">🔥 Monetize Paddy Straw &amp; Stubble</button>
+                <button onclick="sendQuickPrompt('My wheat leaves have yellow stripes, what organic and chemical pesticide should I use?')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 px-3 py-2 rounded-xl font-semibold transition">🔬 Yellow Rust Pest &amp; Remedy</button>
+                <button onclick="sendQuickPrompt('When should I irrigate wheat and cotton to save water?')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 px-3 py-2 rounded-xl font-semibold transition">💧 Smart Irrigation Timing</button>
+                <button onclick="sendQuickPrompt('How do I apply for PM-KISAN and PM-KUSUM solar pump subsidy?')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 px-3 py-2 rounded-xl font-semibold transition">🏛️ PM-KISAN &amp; PM-KUSUM Schemes</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span id="ai-mode-label" class="font-semibold text-emerald-700">Ready • Voice &amp; TTS Enabled</span>
+            <button onclick="clearChat()" class="text-red-600 hover:underline font-bold">Clear History</button>
+          </div>
+        </aside>
+
+        <!-- Right Conversation Panel -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[560px]">
+          <div class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>KISAN Agronomy Chat</span>
+              <span class="px-2 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[10px]">5 Languages</span>
+            </div>
+            <button onclick="stopSpeaking()" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg text-slate-300">🔇 Stop Audio</button>
+          </div>
+
+          <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60 text-sm"></div>
+
+          <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2 items-center">
+            <button type="button" id="voice-input-btn" onclick="startVoiceInput()" title="Voice Input"
+              class="p-2.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 transition shrink-0">
+              🎤
+            </button>
+            <input type="text" id="chat-input" placeholder="Ask about crops, fertilizers, pests, irrigation, waste sales, or schemes..."
+              class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm shadow transition flex items-center gap-1.5 shrink-0">
+              <span>Send</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: CROP & SOIL ADVISORY -->
+    <!-- ============================================================ -->
+    <div id="tab-crops" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Crop Cultivation, Soil Basics, Water &amp; Pesticide Guide</h2>
+          <p class="text-sm text-slate-500 mt-1">Search crops, compare yields &amp; water needs, run state/soil recommendations, and save advisories</p>
+        </div>
+        <button onclick="saveCurrentCropAdvisory()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shrink-0">
+          🔖 Save Selected Crop Guide
+        </button>
+      </div>
+
+      <!-- State/District & Soil Recommender -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <h3 class="font-extrabold text-slate-900 text-sm">📍 State, District &amp; Soil-Specific Crop Recommender</h3>
+          <span class="text-[11px] text-slate-500">Powered by Backend Agronomy Engine</span>
+        </div>
+        <form onsubmit="runCropRecommendation(event)" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">State</label>
+            <select id="rec-state" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white">
+              <option>Andhra Pradesh</option>
+              <option>Telangana</option>
+              <option>Punjab</option>
+              <option>Haryana</option>
+              <option>Maharashtra</option>
+              <option>Madhya Pradesh</option>
+              <option>Uttar Pradesh</option>
+              <option>Karnataka</option>
+              <option>Tamil Nadu</option>
+              <option>Gujarat</option>
+              <option>Rajasthan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">District</label>
+            <input type="text" id="rec-district" placeholder="e.g. Guntur / Karnal" class="w-full border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Soil Type</label>
+            <select id="rec-soil" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white">
+              <option value="Alluvial">Alluvial</option>
+              <option value="Black">Black Cotton</option>
+              <option value="Clay Loam">Clay Loam</option>
+              <option value="Red Loam">Red Loam</option>
+              <option value="Sandy Loam">Sandy Loam</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Season</label>
+            <select id="rec-season" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white">
+              <option value="Kharif">Kharif (Jun–Oct)</option>
+              <option value="Rabi">Rabi (Nov–Mar)</option>
+              <option value="All">All Seasons</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Soil pH &amp; Rain (mm)</label>
+            <div class="flex gap-1.5">
+              <input type="number" id="rec-ph" value="6.8" step="0.1" min="4" max="9.5" class="w-1/2 border border-slate-200 rounded-xl px-2 py-2 text-center" title="Soil pH" />
+              <input type="number" id="rec-rain" value="800" step="50" min="100" class="w-1/2 border border-slate-200 rounded-xl px-2 py-2 text-center" title="Annual Rainfall mm" />
+            </div>
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl transition">Recommend Crops</button>
+          </div>
+        </form>
+        <div id="rec-results-grid" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3 pt-2"></div>
+      </div>
+
+      <!-- Search + Crop Selector -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="crop-guide-search" oninput="renderCropSelector()" placeholder="Search crop, soil type, pest, or pesticide..." class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div id="crop-season-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="crop-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
+      </div>
+
+      <!-- Selected Crop Detailed Agronomy Guide -->
+      <div id="crop-detail-container" class="space-y-6"></div>
+
+      <!-- Crop Comparison Tool -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">⚖️ Side-by-Side Crop Comparison</h3>
+            <p class="text-xs text-slate-500">Compare duration, yield, water quantity, soil pH, and NPK requirements</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <select id="compare-crop-a" onchange="renderCropComparison()" class="border border-slate-200 rounded-xl px-3 py-1.5 font-bold bg-slate-50"></select>
+            <span class="font-bold text-slate-400">vs</span>
+            <select id="compare-crop-b" onchange="renderCropComparison()" class="border border-slate-200 rounded-xl px-3 py-1.5 font-bold bg-slate-50"></select>
+          </div>
+        </div>
+        <div id="crop-comparison-table" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Soil Basics Reference -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">🪨 Soil Basics &amp; Indian Soil Types Guide</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Understand soil texture, pH balance (ideal 6.0–7.5), water retention, and organic enrichment</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Get Soil Health Card Tested Every 2 Years</span>
+        </div>
+        <div id="soil-basics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 4: WEATHER FORECAST & AGRICULTURAL ALERTS -->
+    <!-- ============================================================ -->
+    <div id="tab-weather" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">🌤️ Weather Forecast &amp; Agricultural Alerts</h2>
+          <p class="text-sm text-slate-500 mt-1">Real-time weather conditions, 7-day forecast, heavy rain/heat alerts, and field spraying guidance</p>
+        </div>
+        <form onsubmit="fetchWeatherForecast(event)" class="flex gap-2 w-full sm:w-auto">
+          <input type="text" id="weather-city-input" value="Karnal" placeholder="Enter city / district..." class="flex-1 sm:w-52 border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-500" />
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">Check Weather</button>
+        </form>
+      </div>
+
+      <div id="weather-content-area" class="space-y-6">
+        <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">Loading weather forecast...</div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 5: SMART IRRIGATION ADVISORY -->
+    <!-- ============================================================ -->
+    <div id="tab-irrigation" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">💧 Smart Irrigation Advisory &amp; Scheduler</h2>
+          <p class="text-sm text-slate-500 mt-1">Crop, soil, farm-size, and weather-aware irrigation schedules with water-saving estimates</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-bold">Agronomy Model (No Hardware Sensor Connected)</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Input Calculator -->
+        <form onsubmit="runIrrigationAdvisory(event)" class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-extrabold text-slate-900 text-base">Configure Your Field</h3>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Crop *</label>
+              <select id="irr-crop" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                <option value="paddy">Paddy (Rice)</option>
+                <option value="wheat">Wheat</option>
+                <option value="cotton">Cotton</option>
+                <option value="sugarcane">Sugarcane</option>
+                <option value="maize">Maize</option>
+                <option value="soybean">Soybean</option>
+                <option value="mustard">Mustard</option>
+                <option value="tomato">Tomato / Chilli</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Soil Type *</label>
+              <select id="irr-soil" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                <option value="alluvial">Alluvial</option>
+                <option value="black">Black Cotton</option>
+                <option value="red">Red &amp; Yellow</option>
+                <option value="sandy">Sandy Loam</option>
+                <option value="clay">Clay</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Farm Size (Acres) *</label>
+              <input type="number" id="irr-acres" value="2.5" min="0.25" step="0.25" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Irrigation Method *</label>
+              <select id="irr-method" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                <option value="drip">Drip Irrigation (Best Saving)</option>
+                <option value="sprinkler">Sprinkler</option>
+                <option value="awd">AWD (Alternate Wetting &amp; Drying)</option>
+                <option value="flood">Surface / Flood</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Rain Probability (%)</label>
+              <input type="number" id="irr-rain" value="10" min="0" max="100" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Temperature (°C)</label>
+              <input type="number" id="irr-temp" value="30" min="0" max="50" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Calculate Irrigation Plan</button>
+            <button type="button" onclick="syncWeatherToIrrigation()" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold px-3 py-2.5 rounded-xl text-xs transition">🌤️ Use Live Weather</button>
+          </div>
+        </form>
+
+        <!-- Output Advisory -->
+        <div id="irrigation-result-card" class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="text-xs text-slate-500">Click "Calculate Irrigation Plan" to generate crop, soil, and weather watering guidance.</div>
+        </div>
+      </div>
+
+      <!-- Irrigation History -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="font-extrabold text-slate-900 text-base">📜 My Logged Irrigation History</h3>
+          <button onclick="loadIrrigationLogs()" class="text-xs font-bold text-emerald-700 hover:underline">↻ Refresh</button>
+        </div>
+        <div id="irrigation-history-list" class="text-xs text-slate-500">Sign in to view or save your personal irrigation history.</div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 6: AGRICULTURAL WASTE MARKETPLACE -->
+    <!-- ============================================================ -->
+    <div id="tab-marketplace" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Agricultural Waste Marketplace</h2>
+          <p class="text-sm text-slate-500 mt-1">Sell crop residue, paddy straw, husks, and stalks directly to industrial buyers • Zero Stubble Burning</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="openWasteModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition flex items-center gap-1.5">
+            <span>+ Post New Waste Listing</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search, Location & Category Filters -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-6 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="waste-search" oninput="renderWasteListings()" placeholder="Search specific waste items (Paddy Straw, Cotton Stalks, Rice Husk...)" class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="md:col-span-3">
+            <input type="text" id="waste-location-filter" oninput="renderWasteListings()" placeholder="Filter by district/state..." class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="md:col-span-3 text-xs font-semibold text-slate-500 flex items-center justify-end gap-2">
+            <span id="waste-summary-count">0 listings</span>
+            <span>|</span>
+            <span id="waste-summary-tons" class="text-emerald-700 font-bold">0 Tons</span>
+          </div>
+        </div>
+        <div id="waste-category-filters" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Listings Grid -->
+      <div id="waste-listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Buyer Requests & Order Status Tracking -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">📦 My Waste Marketplace Orders &amp; Buyer Requests</h3>
+            <p class="text-xs text-slate-500">Track incoming buyer requests and outgoing purchase orders</p>
+          </div>
+          <button onclick="loadWasteOrders()" class="text-xs font-bold text-emerald-700 hover:underline">↻ Refresh Orders</button>
+        </div>
+        <div id="waste-orders-list" class="text-xs text-slate-500">Sign in to place buy requests and track order statuses.</div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 7: LIVE MANDI RATES -->
+    <!-- ============================================================ -->
+    <div id="tab-mandi" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-2xl font-extrabold text-slate-900">APMC Mandi Rates &amp; Price Trends</h2>
+            <span id="mandi-data-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">Loading Source...</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1" id="mandi-source-meta">Loading source &amp; timestamp...</p>
+        </div>
+        <button onclick="loadMandiPrices(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+          <span>↻ Refresh Mandi Data</span>
+        </button>
+      </div>
+
+      <div id="mandi-api-notice" class="hidden bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl text-xs font-semibold"></div>
+
+      <!-- Filters -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <input type="text" id="mandi-crop-filter" oninput="filterMandiLocal()" placeholder="Search commodity (Wheat, Paddy, Cotton...)" class="border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:border-emerald-500" />
+        <input type="text" id="mandi-state-filter" oninput="filterMandiLocal()" placeholder="Filter by State (Punjab, Telangana, MP...)" class="border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:border-emerald-500" />
+        <input type="text" id="mandi-market-filter" oninput="filterMandiLocal()" placeholder="Filter by Market / District..." class="border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-4">Commodity</th>
+                  <th class="py-3 px-4">Market &amp; State</th>
+                  <th class="py-3 px-4">Min</th>
+                  <th class="py-3 px-4">Max</th>
+                  <th class="py-3 px-4">Modal (₹/Qtl)</th>
+                  <th class="py-3 px-4 text-right">7d Trend</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 font-medium" id="mandi-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 7-Day Historical Price Chart -->
+        <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm" id="mandi-chart-title">7-Day Historical Price Trend</h3>
+            <p class="text-[11px] text-slate-500">Click any commodity row to inspect price movement</p>
+          </div>
+          <div class="h-60">
+            <canvas id="mandi-history-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 8: DISEASE AI DETECTION -->
+    <!-- ============================================================ -->
+    <div id="tab-disease" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">AI Plant Pathology &amp; Disease Detection</h2>
+          <p class="text-sm text-slate-500 mt-1">Upload or capture a leaf photo for Vision AI analysis, or inspect verified reference pathology guides</p>
+        </div>
+        <button onclick="switchTab('crops')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-4 py-2 rounded-xl text-xs transition shrink-0">
+          🌱 Open Crop, Soil &amp; Pesticide Guide →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left: Upload / Camera + Reference Cases -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div class="space-y-2.5">
+            <h3 class="font-bold text-slate-900 text-base">1. Upload Leaf Photo or Capture via Camera</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50/40 rounded-xl p-4 cursor-pointer transition text-center">
+                <input type="file" id="leaf-upload-input" accept="image/jpeg,image/png,image/webp" capture="environment" class="hidden" onchange="handleLeafUpload(event)" />
+                <span class="text-2xl mb-1">📷</span>
+                <span class="text-xs font-bold text-slate-700">Upload / Take Photo</span>
+                <span class="text-[11px] text-slate-400">JPG, PNG, WEBP</span>
+              </label>
+              <button type="button" onclick="openCameraCapture()" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50/40 rounded-xl p-4 transition text-center">
+                <span class="text-2xl mb-1">🎥</span>
+                <span class="text-xs font-bold text-slate-700">Live Camera Capture</span>
+                <span class="text-[11px] text-slate-400">Use device webcam</span>
+              </button>
+            </div>
+
+            <!-- Live Camera Box -->
+            <div id="camera-capture-box" class="hidden bg-slate-900 rounded-xl p-3 space-y-2">
+              <video id="camera-video" autoplay playsinline class="w-full h-44 object-cover rounded-lg bg-black"></video>
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeCameraCapture()" class="bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Cancel</button>
+                <button type="button" onclick="captureCameraFrame()" class="bg-emerald-600 text-white px-4 py-1.5 rounded-lg text-xs font-bold">📸 Capture &amp; Analyze</button>
+              </div>
+            </div>
+
+            <!-- Preview Box -->
+            <div id="leaf-upload-preview" class="hidden flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <img id="leaf-preview-img" src="" alt="Uploaded crop leaf" class="w-16 h-16 object-cover rounded-lg border border-slate-200" />
+              <div class="text-xs flex-1 min-w-0">
+                <div id="leaf-preview-name" class="font-bold text-slate-800 truncate"></div>
+                <div id="leaf-analysis-status" class="text-slate-500 font-semibold mt-0.5">Ready for Vision AI analysis</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 space-y-2.5">
+            <h3 class="font-bold text-slate-900 text-sm">2. Verified Reference Pathology Cases</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button onclick="runDiagnosticDemo('leaf_blight')" class="p-2.5 bg-slate-100 hover:bg-emerald-50 border border-slate-200 rounded-xl text-left font-semibold text-slate-700">🍂 Paddy Bacterial Blight</button>
+              <button onclick="runDiagnosticDemo('yellow_rust')" class="p-2.5 bg-slate-100 hover:bg-emerald-50 border border-slate-200 rounded-xl text-left font-semibold text-slate-700">🌾 Wheat Yellow Rust</button>
+              <button onclick="runDiagnosticDemo('bollworm')" class="p-2.5 bg-slate-100 hover:bg-emerald-50 border border-slate-200 rounded-xl text-left font-semibold text-slate-700">🐛 Cotton Pink Bollworm</button>
+              <button onclick="runDiagnosticDemo('nitrogen_def')" class="p-2.5 bg-slate-100 hover:bg-emerald-50 border border-slate-200 rounded-xl text-left font-semibold text-slate-700">🧪 Nitrogen Deficiency</button>
+              <button onclick="runDiagnosticDemo('rice_blast')" class="p-2.5 bg-slate-100 hover:bg-emerald-50 border border-slate-200 rounded-xl text-left font-semibold text-slate-700">🌿 Paddy Leaf Blast</button>
+              <button onclick="runDiagnosticDemo('tomato_blight')" class="p-2.5 bg-slate-100 hover:bg-emerald-50 border border-slate-200 rounded-xl text-left font-semibold text-slate-700">🍅 Tomato Early Blight</button>
+              <button onclick="runDiagnosticDemo('sugarcane_rot')" class="p-2.5 bg-slate-100 hover:bg-emerald-50 border border-slate-200 rounded-xl text-left font-semibold text-slate-700">🎋 Sugarcane Red Rot</button>
+              <button onclick="runDiagnosticDemo('mustard_aphid')" class="p-2.5 bg-slate-100 hover:bg-emerald-50 border border-slate-200 rounded-xl text-left font-semibold text-slate-700">🌼 Mustard Aphid</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Diagnosis Result Card -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+              <div>
+                <span id="diag-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Reference Pathology Guide</span>
+                <h3 class="text-lg font-bold text-slate-900 mt-1" id="diag-title">Paddy Bacterial Leaf Blight</h3>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg" id="diag-confidence">Reference Case</span>
+            </div>
+
+            <div id="diag-warning-banner" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold"></div>
+
+            <div class="mt-4 space-y-3 text-xs leading-relaxed text-slate-700">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <strong class="text-slate-900 block mb-0.5">🔍 Symptoms:</strong>
+                <span id="diag-symptoms">Water-soaked lesions on leaf margins rapidly turning yellow to straw-white with wavy edges.</span>
+              </div>
+              <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
+                <strong class="text-emerald-900 block mb-0.5">🌿 Organic / Bio-Pesticide Remedy:</strong>
+                <span id="diag-organic">Spray Pseudomonas fluorescens @ 10g/L or fresh Cow dung extract (20%) spray.</span>
+              </div>
+              <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-100">
+                <strong class="text-amber-900 block mb-0.5">🧪 Chemical Pesticide &amp; Dosage:</strong>
+                <span id="diag-chemical">Copper Hydroxide 53.8% DF @ 2g/L mixed with Streptocycline @ 0.1g/L at early stage.</span>
+              </div>
+              <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-100">
+                <strong class="text-blue-900 block mb-0.5">💧 Prevention, Soil &amp; Expert Verification:</strong>
+                <span id="diag-care">Drain excess standing water for 3–4 days. Confirm diagnosis with your local Krishi Vigyan Kendra (KVK) / Kisan Call Centre (1800-180-1551) before spraying.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-slate-100 flex justify-between items-center">
+            <span class="text-[11px] text-slate-500">Need full crop water, soil &amp; NPK steps?</span>
+            <button type="button" onclick="openCropGuideFromDiag()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition">
+              View Full Crop Guide →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 9: FARMER INCOME & EXPENSE TRACKER -->
+    <!-- ============================================================ -->
+    <div id="tab-finance" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">💰 Farmer Income &amp; Expense Tracker</h2>
+          <p class="text-sm text-slate-500 mt-1">Record seeds, fertilizers, labour, irrigation, transport &amp; crop sales — private to your account</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="finance-season-filter" onchange="loadFinanceData()" class="border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white">
+            <option value="All">All Seasons</option>
+            <option value="Kharif">Kharif</option>
+            <option value="Rabi">Rabi</option>
+            <option value="Zaid">Zaid</option>
+          </select>
+          <button onclick="downloadFinanceCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">
+            ⬇ Download Report (CSV)
+          </button>
+        </div>
+      </div>
+
+      <div id="finance-auth-gate" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center space-y-3">
+        <div class="text-3xl">🔒</div>
+        <h3 class="font-extrabold text-slate-900 text-base">Sign In Required for Personal Farm Finance</h3>
+        <p class="text-xs text-slate-600 max-w-md mx-auto">Each farmer's expense &amp; profit ledger is strictly private in SQLite. Please sign in with your Email or Phone and Password to record and view your farm finances.</p>
+        <a href="/user-login" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">👤 Go to User Login</a>
+      </div>
+
+      <div id="finance-main-area" class="space-y-6">
+        <!-- Financial Summary KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold text-slate-400 uppercase">Total Investment (Expenses)</p>
+            <p class="text-2xl font-extrabold text-rose-600 mt-1" id="fin-total-expense">₹0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold text-slate-400 uppercase">Total Revenue (Sales)</p>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1" id="fin-total-income">₹0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold text-slate-400 uppercase">Net Profit / Loss</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1" id="fin-net-profit">₹0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Add Entry Form -->
+          <form onsubmit="addFinanceRecord(event)" class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3.5 text-xs">
+            <h3 class="font-extrabold text-slate-900 text-base">+ Add Finance Entry</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Type *</label>
+                <select id="fin-type" onchange="syncFinanceCategories()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-bold">
+                  <option value="expense">Expense (-)</option>
+                  <option value="income">Income (+)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Season *</label>
+                <select id="fin-season" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                  <option value="Kharif">Kharif</option>
+                  <option value="Rabi">Rabi</option>
+                  <option value="Zaid">Zaid</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Category *</label>
+              <select id="fin-category" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Crop Name</label>
+                <input type="text" id="fin-crop" placeholder="e.g. Paddy" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Amount (₹) *</label>
+                <input type="number" id="fin-amount" required min="1" step="0.01" placeholder="e.g. 3500" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Date *</label>
+              <input type="date" id="fin-date" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Notes</label>
+              <input type="text" id="fin-notes" placeholder="Optional bill/buyer details" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition">Save Finance Entry</button>
+          </form>
+
+          <!-- Charts -->
+          <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-extrabold text-slate-900 text-base">Monthly &amp; Category Financial Analytics</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="h-56"><canvas id="fin-monthly-chart"></canvas></div>
+              <div class="h-56"><canvas id="fin-category-chart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Records Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 font-extrabold text-slate-900 text-sm">Transaction Ledger</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+                  <th class="py-3 px-4">Date</th>
+                  <th class="py-3 px-4">Type</th>
+                  <th class="py-3 px-4">Category</th>
+                  <th class="py-3 px-4">Crop &amp; Season</th>
+                  <th class="py-3 px-4">Notes</th>
+                  <th class="py-3 px-4 text-right">Amount</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="fin-records-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 10: FARMER COMMUNITY -->
+    <!-- ============================================================ -->
+    <div id="tab-community" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">👥 Farmer Community &amp; Peer Forum</h2>
+          <p class="text-sm text-slate-500 mt-1">Ask agricultural questions, share field results, comment, like, and report misleading posts</p>
+        </div>
+        <button onclick="toggleCommunityPostForm()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition">+ Ask Question / Share Experience</button>
+      </div>
+
+      <!-- Create Post Box -->
+      <form id="community-create-form" onsubmit="createCommunityPost(event)" class="hidden bg-white p-6 rounded-2xl border border-emerald-200 shadow-sm space-y-3 text-xs">
+        <h3 class="font-extrabold text-slate-900 text-sm">Create Community Post</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" id="comm-title" required placeholder="Clear post title..." class="sm:col-span-2 border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          <div class="flex gap-2">
+            <select id="comm-category" class="w-1/2 border border-slate-300 rounded-xl px-2.5 py-2 bg-white">
+              <option value="Question">Question</option>
+              <option value="Experience">Experience</option>
+              <option value="Pest Alert">Pest Alert</option>
+              <option value="Residue Success">Residue Success</option>
+            </select>
+            <input type="text" id="comm-crop" placeholder="Crop tag" value="Paddy" class="w-1/2 border border-slate-300 rounded-xl px-2.5 py-2" />
+          </div>
+        </div>
+        <textarea id="comm-content" required rows="3" placeholder="Share your farming question, observation, or field experience..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-500"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="toggleCommunityPostForm()" class="bg-slate-100 px-4 py-2 rounded-xl font-bold text-slate-700">Cancel</button>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl font-bold">Publish Post</button>
+        </div>
+      </form>
+
+      <!-- Search & Filter -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between text-xs">
+        <input type="text" id="comm-search" oninput="loadCommunityPosts()" placeholder="Search community discussions, crops, or farmers..." class="w-full sm:flex-1 border border-slate-200 rounded-xl px-3.5 py-2" />
+        <select id="comm-cat-filter" onchange="loadCommunityPosts()" class="w-full sm:w-48 border border-slate-200 rounded-xl px-3 py-2 bg-white font-bold">
+          <option value="All">All Discussions</option>
+          <option value="Question">Questions</option>
+          <option value="Experience">Experiences</option>
+          <option value="Pest Alert">Pest Alerts</option>
+          <option value="Residue Success">Residue Success</option>
+        </select>
+      </div>
+
+      <div id="community-posts-list" class="space-y-4"></div>
+      <div id="community-pagination" class="flex justify-center items-center gap-3 text-xs pt-2"></div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 11: GOVERNMENT SCHEMES & ELIGIBILITY CHECKER -->
+    <!-- ============================================================ -->
+    <div id="tab-schemes" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">🏛️ Government Agricultural Schemes &amp; Subsidies</h2>
+          <p class="text-sm text-slate-500 mt-1">Verified scheme summaries, required documents, eligibility checker, and official `.gov.in` portals</p>
+        </div>
+      </div>
+
+      <!-- Eligibility Checker -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-slate-900 text-sm">✅ Quick Scheme Eligibility Checker</h3>
+        <form onsubmit="runSchemeEligibility(event)" class="grid grid-cols-2 sm:grid-cols-6 gap-3 items-end text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Landholding (Acres)</label>
+            <input type="number" id="elig-acres" value="2.5" min="0" step="0.25" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+            <input type="checkbox" id="elig-irrigation" checked />
+            <span class="font-semibold">Need Drip / Solar Pump</span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+            <input type="checkbox" id="elig-loan" checked />
+            <span class="font-semibold">Need Crop Loan</span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+            <input type="checkbox" id="elig-crop" checked />
+            <span class="font-semibold">Notified Crop Farmer</span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+            <input type="checkbox" id="elig-tax" />
+            <span class="font-semibold">Income Tax Payer</span>
+          </label>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition">Check Eligibility</button>
+        </form>
+        <div id="elig-disclaimer" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl font-semibold"></div>
+      </div>
+
+      <!-- Category Filters -->
+      <div class="flex flex-wrap gap-2 items-center justify-between">
+        <div id="schemes-category-filters" class="flex flex-wrap gap-2"></div>
+        <input type="text" id="schemes-search" oninput="renderSchemesList()" placeholder="Search schemes..." class="border border-slate-200 rounded-xl px-3.5 py-2 text-xs bg-white w-full sm:w-56" />
+      </div>
+
+      <div id="schemes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 12: NOTIFICATION CENTER -->
+    <!-- ============================================================ -->
+    <div id="tab-notifications" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">🔔 Centralized Notification Center</h2>
+          <p class="text-sm text-slate-500 mt-1">Weather alerts, marketplace order updates, scheme announcements, and community replies</p>
+        </div>
+        <button onclick="markAllNotificationsRead()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">✓ Mark All Read</button>
+      </div>
+      <div id="notifications-list" class="space-y-3"></div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 13: USER DASHBOARD (MY HUB) -->
+    <!-- ============================================================ -->
+    <div id="tab-user-dashboard" class="tab-content hidden space-y-6">
+      <div class="bg-gradient-to-r from-emerald-800 to-green-700 text-white p-6 rounded-2xl shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold uppercase">My FarmEase Hub</span>
+          <h2 class="text-2xl font-extrabold mt-1" id="user-hub-heading">Farmer Profile &amp; Workspace</h2>
+          <p class="text-xs text-emerald-100 mt-0.5" id="user-hub-sub">Manage your profile, saved crop advisories, orders, and farm finance</p>
+        </div>
+        <button onclick="logoutSession()" class="bg-white/15 hover:bg-white/25 text-white font-bold px-4 py-2 rounded-xl text-xs">Logout</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-6">
+          <form onsubmit="saveUserProfile(event)" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+            <h3 class="font-extrabold text-slate-900 text-base">👤 Profile &amp; Farming Information</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block font-bold text-slate-700 mb-1">Full Name</label><input type="text" id="prof-name" required class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-700 mb-1">Phone</label><input type="text" id="prof-phone" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-700 mb-1">Village</label><input type="text" id="prof-village" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-700 mb-1">District</label><input type="text" id="prof-district" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-700 mb-1">State</label><input type="text" id="prof-state" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-700 mb-1">Farm Size (Acres)</label><input type="text" id="prof-farm-size" placeholder="e.g. 4.5 Acres" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition">Save Profile Changes</button>
+          </form>
+
+          <form onsubmit="changeUserPassword(event)" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+            <h3 class="font-extrabold text-slate-900 text-sm">🔐 Change Password</h3>
+            <input type="password" id="chg-cur-pwd" required placeholder="Current password" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            <input type="password" id="chg-new-pwd" required minlength="6" placeholder="New password (min 6 chars)" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">Update Password</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <h3 class="font-extrabold text-slate-900 text-sm">📊 Personal Summary</h3>
+            <div id="user-hub-summary" class="grid grid-cols-3 gap-3 text-xs"></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <h3 class="font-extrabold text-slate-900 text-sm">🔖 Saved Farming Recommendations</h3>
+            <div id="user-saved-recs" class="space-y-2 text-xs text-slate-600">No saved recommendations yet.</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 class="font-extrabold text-slate-900 text-sm">📦 Recent Marketplace Orders</h3>
+              <button type="button" onclick="switchTab('marketplace')" class="text-xs font-bold text-emerald-700 hover:underline">Manage Orders →</button>
+            </div>
+            <div id="user-hub-orders" class="space-y-2 text-xs text-slate-600">No orders yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 14: ADMIN CONTROL DASHBOARD (Backend Role Protected) -->
+    <!-- ============================================================ -->
+    <div id="tab-admin" class="tab-content hidden space-y-6">
+      <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-[11px] font-bold uppercase">Admin Portal • RBAC Protected</span>
+          <h2 class="text-2xl font-extrabold mt-2">FarmEase Admin Control Dashboard</h2>
+          <p class="text-xs text-slate-300 mt-1" id="admin-banner-details">Verified Administrative Session</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="loadAdminOverview()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">↻ Refresh All</button>
+          <button onclick="logoutSession()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl text-xs transition">Logout</button>
+        </div>
+      </div>
+
+      <!-- Admin KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold text-slate-400 uppercase">Registered Users</p><p class="text-2xl font-extrabold text-slate-900 mt-1" id="admin-stat-total">0</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold text-slate-400 uppercase">Active Listings</p><p class="text-2xl font-extrabold text-emerald-700 mt-1" id="admin-stat-listings">0</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold text-slate-400 uppercase">Open Reports</p><p class="text-2xl font-extrabold text-rose-600 mt-1" id="admin-stat-reports">0</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold text-slate-400 uppercase">Waste Orders</p><p class="text-2xl font-extrabold text-indigo-700 mt-1" id="admin-stat-orders">0</p></div>
+      </div>
+
+      <!-- Admin Broadcast Notification + Add Scheme -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form onsubmit="adminBroadcastNotif(event)" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+          <h3 class="font-extrabold text-slate-900 text-sm">📢 Broadcast Notification to All Farmers</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="adm-notif-cat" class="border border-slate-300 rounded-xl px-2.5 py-2 bg-white">
+              <option value="weather">Weather Alert</option>
+              <option value="scheme">Scheme Notice</option>
+              <option value="marketplace">Marketplace</option>
+              <option value="system">System</option>
+            </select>
+            <input type="text" id="adm-notif-title" required placeholder="Announcement title..." class="col-span-2 border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <textarea id="adm-notif-msg" required rows="2" placeholder="Announcement message..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl">Send Broadcast</button>
+        </form>
+
+        <form onsubmit="adminAddScheme(event)" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+          <h3 class="font-extrabold text-slate-900 text-sm">🏛️ Add Verified Government Scheme</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="adm-sch-name" required placeholder="Scheme Name..." class="border border-slate-300 rounded-xl px-3 py-2" />
+            <input type="text" id="adm-sch-cat" required placeholder="Category (e.g. Irrigation)" class="border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <input type="text" id="adm-sch-desc" required placeholder="Short verified description..." class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="adm-sch-ben" required placeholder="Benefits..." class="border border-slate-300 rounded-xl px-3 py-2" />
+            <input type="url" id="adm-sch-url" required placeholder="https://official.gov.in/" class="border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl">Publish Scheme</button>
+        </form>
+      </div>
+
+      <!-- Reported Community Posts Moderation -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 font-extrabold text-slate-900 text-sm">🚩 Reported Community Discussions</div>
+        <div id="admin-reports-list" class="p-4 space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Farmers & Users Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+          <h3 class="font-extrabold text-slate-900 text-sm">Registered Farmers, Buyers &amp; Admins</h3>
+          <span class="text-[11px] text-slate-600">RBAC Protected • Verify or monitor accounts</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
+                <th class="py-3 px-4">Role</th>
+                <th class="py-3 px-4">Name</th>
+                <th class="py-3 px-4">Email</th>
+                <th class="py-3 px-4">Phone</th>
+                <th class="py-3 px-4">Location / Dept</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-audit-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Schemes Management + Marketplace Moderation + System Activity -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 font-extrabold text-slate-900 text-sm">🏛️ Active Schemes Manager</div>
+          <div id="admin-schemes-list" class="p-4 space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 font-extrabold text-slate-900 text-sm">🛒 Marketplace Listings Moderation</div>
+          <div id="admin-listings-list" class="p-4 space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 font-extrabold text-slate-900 text-sm">⚡ System Activity Log</div>
+          <div id="admin-activity-list" class="p-4 space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Post New Waste Listing Modal -->
+  <div id="waste-post-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeWasteModal()">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-emerald-50 border-b border-emerald-100 flex justify-between items-center">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span>🌾</span> Post New Agricultural Waste Listing</h3>
+          <p class="text-xs text-slate-600 mt-0.5">Choose specific agricultural waste items below and add one or multiple items.</p>
+        </div>
+        <button type="button" onclick="closeWasteModal()" class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-lg border border-slate-200">&times;</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+            <label class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">1. Choose Specific Waste Item</label>
+            <input type="text" id="preset-item-search" oninput="renderSpecificItemsPicker()" placeholder="Filter specific items..." class="border border-slate-200 rounded-lg px-3 py-1 text-xs focus:outline-none focus:border-emerald-500 sm:w-56" />
+          </div>
+          <div id="specific-items-picker" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto p-1"></div>
+        </div>
+
+        <form id="waste-item-form" novalidate onsubmit="handlePublishWaste(event)" class="space-y-4 border-t border-slate-100 pt-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">2. Configure Item Details</span>
+            <span id="selected-preset-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Selected: Paddy Straw Bales</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Specific Item / Listing Title *</label><input type="text" id="waste-title" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Waste Category *</label>
+              <select id="waste-category" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm bg-white">
+                <option value="Crop Straw">Crop Straw</option>
+                <option value="Husk & Shells">Husk &amp; Shells</option>
+                <option value="Stalks & Bagasse">Stalks &amp; Bagasse</option>
+                <option value="Organic & Manure">Organic &amp; Manure</option>
+                <option value="Horticulture Waste">Horticulture Waste</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Quantity *</label><input type="number" id="waste-quantity" required min="1" step="0.5" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Unit</label>
+              <select id="waste-unit" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm bg-white"><option value="Tons">Tons</option><option value="Quintals">Quintals</option></select>
+            </div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Price (₹ / Unit) *</label><input type="number" id="waste-price" required min="100" step="50" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Quality / Moisture</label><input type="text" id="waste-grade" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Farmer / Seller Name *</label><input type="text" id="waste-farmer" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Village / District *</label><input type="text" id="waste-location" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Contact Phone *</label><input type="tel" id="waste-phone" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+          </div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Description &amp; Industrial Use Case</label><textarea id="waste-description" rows="2" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></textarea></div>
+
+          <div id="waste-queue-container" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-extrabold text-slate-700 uppercase">Items Added to List (<span id="waste-queue-count">0</span>)</span>
+              <button type="button" onclick="clearWasteQueue()" class="text-[11px] text-red-600 hover:underline font-semibold">Clear List</button>
+            </div>
+            <div id="waste-queue-list" class="space-y-2 max-h-36 overflow-y-auto"></div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <button type="button" onclick="addCurrentItemToQueue()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-4 py-2.5 rounded-xl text-xs transition">+ Add to List &amp; Add Another Item</button>
+            <div class="flex items-center gap-2.5 justify-end">
+              <button type="button" onclick="closeWasteModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs">Cancel</button>
+              <button type="submit" id="publish-waste-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm">Publish Waste Listing</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Farmer / Place Order Modal -->
+  <div id="contact-farmer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeContactModal()">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 bg-emerald-50 border-b border-emerald-100 flex justify-between items-center">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Product Details &amp; Buy Request</h3>
+          <p id="contact-item-subtitle" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeContactModal()" class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-lg border border-slate-200">&times;</button>
+      </div>
+      <form onsubmit="submitFarmerInquiry(event)" class="p-6 space-y-4">
+        <div id="contact-farmer-details" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1"></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">Your Name / Buyer Company *</label><input type="text" id="buyer-name" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Required Quantity *</label><input type="number" id="buyer-qty" required min="1" step="0.5" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Your Phone *</label><input type="tel" id="buyer-phone" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">Pickup / Transport Notes</label><input type="text" id="buyer-notes" placeholder="e.g. Self pickup truck next week" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" /></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeContactModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs">Cancel</button>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-xl text-xs">Submit Buy Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2 border border-emerald-700">
+    <span>✅</span>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div><strong>FarmEase – Supporting Every Step of Farmers</strong> • Smart Agriculture Platform</div>
+      <div class="flex items-center gap-4">
+        <a href="/user-login" class="hover:text-emerald-700 font-semibold">User Login</a>
+        <a href="/admin-login" class="hover:text-emerald-700 font-semibold">Admin Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

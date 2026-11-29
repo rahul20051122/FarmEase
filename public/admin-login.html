@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login – FarmEase Control Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between p-4 sm:p-6">
+
+  <!-- Top Bar -->
+  <header class="max-w-5xl w-full mx-auto flex justify-between items-center py-2">
+    <a href="/" class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-lg">🛡️</div>
+      <div>
+        <div class="text-lg font-extrabold text-white">Farm<span class="text-emerald-400">Ease</span> <span class="text-xs font-bold text-indigo-300 uppercase ml-1">Admin</span></div>
+        <div class="text-[11px] text-slate-400 font-medium">Role-Protected Administrative Gateway</div>
+      </div>
+    </a>
+    <a href="/user-login" class="text-xs font-bold text-emerald-300 hover:text-white bg-slate-900 border border-slate-700 px-3.5 py-2 rounded-xl transition">
+      👨‍🌾 User Login →
+    </a>
+  </header>
+
+  <!-- Main Admin Login Card -->
+  <main class="max-w-4xl w-full mx-auto my-6 grid grid-cols-1 md:grid-cols-5 bg-slate-900 rounded-3xl border border-slate-800 shadow-2xl overflow-hidden">
+    <!-- Left Security Panel -->
+    <div class="md:col-span-2 bg-gradient-to-br from-slate-900 via-indigo-950 to-emerald-950 p-7 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col justify-between">
+      <div class="space-y-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-[11px] font-bold uppercase tracking-wider">
+          🔐 Admin Control Portal
+        </span>
+        <h1 class="text-2xl font-extrabold text-white leading-snug">Administrator Sign In</h1>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Restricted to authorized FarmEase administrators. Backend RBAC strictly verifies administrator role permissions before granting access to moderation, scheme, and audit APIs.
+        </p>
+      </div>
+
+      <div class="mt-6 bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2 text-xs">
+        <div class="font-bold text-indigo-200 uppercase text-[10px]">Demo Admin Account</div>
+        <button type="button" onclick="fillDemoAdmin()" class="w-full text-left bg-white/10 hover:bg-white/20 rounded-xl px-3 py-2 transition">
+          <div class="font-bold text-white">🛡️ admin@smartfarming.gov.in</div>
+          <div class="text-[11px] text-slate-300">Password: <span class="font-mono">admin123</span></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="md:col-span-3 p-7 sm:p-9 bg-white text-slate-800">
+      <div class="mb-6">
+        <h2 class="text-xl font-extrabold text-slate-900">Admin Credentials</h2>
+        <p class="text-xs text-slate-600 mt-1">Sign in with your administrator email or phone and password.</p>
+      </div>
+
+      <div id="admin-error-box" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+      <div id="admin-success-box" class="hidden mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold"></div>
+
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Admin Email or Phone *</label>
+          <input type="text" id="admin-identifier" required placeholder="e.g. admin@smartfarming.gov.in"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100" />
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-bold text-slate-700">Admin Password *</label>
+            <button type="button" onclick="toggleAdminPwd(this)" class="text-[11px] font-bold text-indigo-700 hover:underline">Show</button>
+          </div>
+          <input type="password" id="admin-password" required minlength="6" placeholder="Enter admin password"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100" />
+        </div>
+
+        <button type="submit" id="admin-submit-btn"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-3 rounded-xl text-sm shadow-md shadow-indigo-600/20 transition">
+          Verify &amp; Enter Admin Portal
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-600">
+        <a href="/" class="hover:text-indigo-700 font-semibold">← Back to FarmEase Home</a>
+        <a href="/user-login" class="text-emerald-700 hover:underline font-bold">Farmer or Buyer? Go to User Login →</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center text-[11px] text-slate-400 py-2">
+    FarmEase Admin Gateway • Server-Enforced Role-Based Access Control
+  </footer>
+
+  <script>
+    const AUTH_STORAGE_KEY = 'farmease_auth_session';
+
+    function toggleAdminPwd(btn) {
+      const inp = document.getElementById('admin-password');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    function fillDemoAdmin() {
+      document.getElementById('admin-identifier').value = 'admin@smartfarming.gov.in';
+      document.getElementById('admin-password').value = 'admin123';
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('admin-error-box');
+      const okBox = document.getElementById('admin-success-box');
+      const btn = document.getElementById('admin-submit-btn');
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+
+      const identifier = document.getElementById('admin-identifier').value.trim();
+      const password = document.getElementById('admin-password').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying Admin Role...';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password, portal: 'admin' })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Admin authentication failed');
+
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ token: data.token, ...data.session }));
+        okBox.textContent = `Admin verified (${data.user.name}). Opening Admin Dashboard...`;
+        okBox.classList.remove('hidden');
+        setTimeout(() => { window.location.href = '/?tab=admin'; }, 600);
+      } catch (err) {
+        errBox.textContent = err.message || 'Unable to verify admin login.';
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Verify & Enter Admin Portal';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# ============================================================
+# Smart Farming - Rural Wealth Connect (Backend Environment)
+# ============================================================
+
+# Groq AI API key — get free key at https://console.groq.com
+GROQ_API_KEY=your_groq_api_key_here
+
+# GNews API key — get free key at https://gnews.io (100 free req/day)
+GNEWS_API_KEY=your_gnews_api_key_here
+
+# Data.gov.in Agmarknet API key (optional, fallback data included)
+DATA_GOV_API_KEY=your_data_gov_api_key_here
+
+# OpenWeatherMap API key (optional — Open-Meteo is used when available)
+OPENWEATHER_API_KEY=your_openweather_api_key_here
+
+# Flask secret key — use a long random string in production
+SECRET_KEY=smart_farming_csp_secret_key_change_in_production
+
+# CORS allowed origin — in local dev: http://localhost:3000,http://localhost:5173
+ALLOWED_ORIGIN=http://localhost:3000,http://localhost:5173
+
+# Server port (default: 5000)
+PORT=5000

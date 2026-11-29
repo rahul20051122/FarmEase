@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Login &amp; Sign Up – FarmEase Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+</head>
+
+<body
+  class="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-100 text-slate-800 flex flex-col justify-between p-4 sm:p-6">
+
+  <!-- Top Bar -->
+  <header class="max-w-5xl w-full mx-auto flex justify-between items-center py-2">
+    <a href="/" class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-md">🌾
+      </div>
+      <div>
+        <div class="text-lg font-extrabold text-slate-900">Farm<span class="text-emerald-600">Ease</span></div>
+        <div class="text-[11px] text-slate-600 font-medium">Farmer &amp; Buyer Portal</div>
+      </div>
+    </a>
+    <a href="/admin-login"
+      class="text-xs font-bold text-slate-700 hover:text-slate-900 bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-sm transition">
+      🛡️ Admin Login →
+    </a>
+  </header>
+
+  <!-- Main Card -->
+  <main
+    class="max-w-4xl w-full mx-auto my-6 grid grid-cols-1 md:grid-cols-5 bg-white rounded-3xl border border-emerald-100 shadow-xl overflow-hidden">
+    <!-- Left Info Panel -->
+    <div
+      class="md:col-span-2 bg-gradient-to-br from-emerald-800 via-emerald-700 to-green-700 text-white p-7 flex flex-col justify-between">
+      <div class="space-y-4">
+        <span
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider">
+          👨‍🌾 Farmer &amp; Buyer Access
+        </span>
+        <h1 class="text-2xl font-extrabold leading-snug">Welcome Back to FarmEase</h1>
+        <p class="text-xs text-emerald-100 leading-relaxed">
+          Sign in securely with your registered <strong>Email or Phone Number</strong> and <strong>Password</strong> to
+          access your Farm Finance ledger, Waste Marketplace orders, Smart Irrigation logs, and Community discussions.
+        </p>
+      </div>
+
+      <div class="mt-6 bg-white/10 border border-white/20 rounded-2xl p-4 space-y-2 text-xs">
+        <div class="font-extrabold text-emerald-100 uppercase tracking-wider text-[10px]">Quick Demo Accounts</div>
+        <button type="button" onclick="fillDemoUser('ramesh@farmer.in', 'farmer123')"
+          class="w-full text-left bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 transition">
+          <div class="font-bold">👨‍🌾 Farmer: ramesh@farmer.in</div>
+          <div class="text-[11px] text-emerald-100">Password: <span class="font-mono">farmer123</span></div>
+        </button>
+        <button type="button" onclick="fillDemoUser('buyer@industry.in', 'buyer123')"
+          class="w-full text-left bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 transition">
+          <div class="font-bold">🏭 Buyer: buyer@industry.in</div>
+          <div class="text-[11px] text-emerald-100">Password: <span class="font-mono">buyer123</span></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Auth Panel -->
+    <div class="md:col-span-3 p-7 sm:p-9">
+      <!-- Mode Toggle -->
+      <div class="flex gap-2 bg-slate-100 p-1 rounded-xl mb-6">
+        <button type="button" id="tab-btn-login" onclick="setAuthMode('login')"
+          class="flex-1 py-2 rounded-lg text-xs font-extrabold bg-white text-emerald-800 shadow-sm transition">Sign
+          In</button>
+        <button type="button" id="tab-btn-signup" onclick="setAuthMode('signup')"
+          class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Create
+          Account</button>
+      </div>
+
+      <div id="user-error-box"
+        class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+      <div id="user-success-box"
+        class="hidden mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="user-login-form" onsubmit="handleUserLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Email Address or 10-Digit Phone *</label>
+          <input type="text" id="login-identifier" required placeholder="e.g. ramesh@farmer.in or 9876543210"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-bold text-slate-700">Password *</label>
+            <button type="button" onclick="togglePasswordVisibility('login-password', this)"
+              class="text-[11px] font-bold text-emerald-700 hover:underline">Show</button>
+          </div>
+          <input type="password" id="login-password" required minlength="6" placeholder="Enter your password"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
+        </div>
+        <button type="submit" id="user-login-btn"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm shadow-md shadow-emerald-600/20 transition">
+          Sign In to FarmEase
+        </button>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="user-signup-form" onsubmit="handleUserSignup(event)" class="hidden space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+            <input type="text" id="signup-name" required minlength="2" placeholder="e.g. Kiran Kumar"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Account Type *</label>
+            <select id="signup-role"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-emerald-600">
+              <option value="farmer">Farmer</option>
+              <option value="buyer">Agricultural Buyer</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email Address *</label>
+            <input type="email" id="signup-email" required placeholder="kiran@example.com"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (10 digits) *</label>
+            <input type="tel" id="signup-phone" required maxlength="10" inputmode="numeric" placeholder="9876543210"
+              oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-600 font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Village / District</label>
+            <input type="text" id="signup-village" placeholder="e.g. Guntur, AP"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Password (min 6 chars) *</label>
+            <input type="password" id="signup-password" required minlength="6" placeholder="Create strong password"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+        <button type="submit" id="user-signup-btn"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm shadow-md transition">
+          Create FarmEase Account
+        </button>
+      </form>
+
+      <div
+        class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-600">
+        <a href="/" class="hover:text-emerald-700 font-semibold">← Back to FarmEase Home</a>
+        <a href="/admin-login" class="text-slate-700 hover:text-emerald-700 font-bold">Administrator? Admin Login →</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center text-[11px] text-slate-500 py-2">
+    FarmEase Smart Agriculture Platform • PBKDF2 Encrypted Password Authentication
+  </footer>
+
+  <script>
+    const AUTH_STORAGE_KEY = 'farmease_auth_session';
+
+    function setAuthMode(mode) {
+      const loginForm = document.getElementById('user-login-form');
+      const signupForm = document.getElementById('user-signup-form');
+      const btnLogin = document.getElementById('tab-btn-login');
+      const btnSignup = document.getElementById('tab-btn-signup');
+      document.getElementById('user-error-box').classList.add('hidden');
+      document.getElementById('user-success-box').classList.add('hidden');
+
+      if (mode === 'signup') {
+        loginForm.classList.add('hidden');
+        signupForm.classList.remove('hidden');
+        btnSignup.className = 'flex-1 py-2 rounded-lg text-xs font-extrabold bg-white text-emerald-800 shadow-sm transition';
+        btnLogin.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        signupForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        btnLogin.className = 'flex-1 py-2 rounded-lg text-xs font-extrabold bg-white text-emerald-800 shadow-sm transition';
+        btnSignup.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    function fillDemoUser(email, password) {
+      setAuthMode('login');
+      document.getElementById('login-identifier').value = email;
+      document.getElementById('login-password').value = password;
+    }
+
+    async function handleUserLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('user-error-box');
+      const okBox = document.getElementById('user-success-box');
+      const btn = document.getElementById('user-login-btn');
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+
+      const identifier = document.getElementById('login-identifier').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password, portal: 'user' })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ token: data.token, ...data.session }));
+        okBox.textContent = `Welcome ${data.user.name}! Redirecting to FarmEase...`;
+        okBox.classList.remove('hidden');
+        setTimeout(() => { window.location.href = '/?welcome=user'; }, 600);
+      } catch (err) {
+        errBox.textContent = err.message || 'Unable to sign in.';
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Sign In to FarmEase';
+      }
+    }
+
+    async function handleUserSignup(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('user-error-box');
+      const okBox = document.getElementById('user-success-box');
+      const btn = document.getElementById('user-signup-btn');
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+
+      const phone = document.getElementById('signup-phone').value.replace(/\D/g, '');
+      if (!/^[6-9]\d{9}$/.test(phone) || /^(\d)\1{9}$/.test(phone)) {
+        errBox.textContent = 'Enter a valid 10-digit Indian mobile number starting with 6–9.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('signup-name').value.trim(),
+            role: document.getElementById('signup-role').value,
+            email: document.getElementById('signup-email').value.trim(),
+            phone,
+            village: document.getElementById('signup-village').value.trim(),
+            password: document.getElementById('signup-password').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Registration failed');
+
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ token: data.token, ...data.session }));
+        okBox.textContent = `Account created! Welcome ${data.user.name}. Redirecting...`;
+        okBox.classList.remove('hidden');
+        setTimeout(() => { window.location.href = '/?welcome=user'; }, 600);
+      } catch (err) {
+        errBox.textContent = err.message || 'Unable to create account.';
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Create FarmEase Account';
+      }
+    }
+  </script>
+</body>
+
+</html>
