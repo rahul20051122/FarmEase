@@ -17,8 +17,8 @@ OPENWEATHER_API_KEY=your_openweather_api_key_here
 # Flask secret key — use a long random string in production
 SECRET_KEY=smart_farming_csp_secret_key_change_in_production
 
-# CORS allowed origin — in local dev: http://localhost:3000,http://localhost:5173
-ALLOWED_ORIGIN=http://localhost:3000,http://localhost:5173
+# CORS allowed origin — include localhost web, Vite, and Capacitor Android WebView origins
+ALLOWED_ORIGIN=http://localhost:3000,http://localhost:5173,https://localhost,http://localhost,capacitor://localhost
 
 # Server port (default: 5000)
 PORT=5000

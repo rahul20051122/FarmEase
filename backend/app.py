@@ -51,11 +51,23 @@ _active_static = static_folder_path if os.path.exists(static_folder_path) else (
 app = Flask(__name__, static_folder=_active_static, static_url_path="")
 
 # CORS Configuration (never enable credentials with wildcard origin)
-ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "http://localhost:3000,http://localhost:5173").strip()
+ALLOWED_ORIGIN = os.environ.get(
+    "ALLOWED_ORIGIN",
+    "http://localhost:3000,http://localhost:5173,https://localhost,http://localhost,capacitor://localhost",
+).strip()
+CAPACITOR_ORIGINS = [
+    "https://localhost",
+    "http://localhost",
+    "capacitor://localhost",
+    "ionic://localhost",
+]
 if ALLOWED_ORIGIN == "*":
     CORS(app, resources={r"/api/*": {"origins": "*"}})
 else:
     origins = [o.strip() for o in ALLOWED_ORIGIN.split(",") if o.strip()]
+    for cap_origin in CAPACITOR_ORIGINS:
+        if cap_origin not in origins:
+            origins.append(cap_origin)
     CORS(app, resources={r"/api/*": {"origins": origins}}, supports_credentials=True)
 
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
